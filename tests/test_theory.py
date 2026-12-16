@@ -1,7 +1,8 @@
 import numpy as np
 
 from lassotheory.simulate import lasso_nmse
-from lassotheory.theory import l1_statistical_dimension, mse_and_active, predict_nmse, soft
+from lassotheory.theory import (alpha_min, fixed_point, l1_statistical_dimension,
+                                mse_and_active, predict_nmse, soft)
 
 
 def test_soft_threshold_closed_form_matches_monte_carlo():
@@ -27,3 +28,10 @@ def test_theory_matches_simulation_at_one_point():
     delta, eps, sigma2, lam = 0.5, 0.1, 0.01, 0.1
     sims = [lasso_nmse(1000, delta, eps, sigma2, lam, rng) for _ in range(5)]
     assert abs(np.mean(sims) - predict_nmse(lam, delta, eps, sigma2)) < 0.03
+
+
+def test_alpha_min_for_sparse_and_dense_signals():
+    for eps in (0.1, 0.6):
+        assert np.isclose(alpha_min(0.5, eps), 0.4052, atol=5e-5, rtol=0)
+        assert np.isnan(fixed_point(0.39, 0.5, eps, 0.1))
+        assert np.isfinite(fixed_point(0.41, 0.5, eps, 0.1))

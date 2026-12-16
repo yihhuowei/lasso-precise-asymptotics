@@ -32,11 +32,16 @@ def soft(x, t):
     return np.sign(x) * np.maximum(np.abs(x) - t, 0.0)
 
 
+def _noise_risk(t):
+    """Mean squared soft threshold of a standard normal at threshold t."""
+    return 2 * ((1 + t**2) * norm.sf(t) - t * norm.pdf(t))
+
+
 def mse_and_active(tau, theta, eps):
     """E[(eta(X0 + tau Z; theta) - X0)^2] and P(|X0 + tau Z| > theta) under Bernoulli-Gaussian."""
     # X0 = 0 part: closed form for soft thresholding of N(0, tau^2)
     t = theta / tau
-    mse0 = 2 * tau**2 * ((1 + t**2) * norm.sf(t) - t * norm.pdf(t))
+    mse0 = tau**2 * _noise_risk(t)
     act0 = 2 * norm.sf(t)
     # X0 ~ N(0,1) part via conditioning on W
     s2 = 1 + tau**2
@@ -62,9 +67,16 @@ def fixed_point(alpha, delta, eps, sigma2, iters=2000, tol=1e-12):
 
 
 def alpha_min(delta, eps):
-    """Smallest alpha for which (1) has a finite solution in the noiseless limit."""
-    f = lambda a: mse_and_active(1.0, a, eps)[0] - delta  # mse scales as tau^2
-    return brentq(f, 1e-6, 10.0)
+    """Lower boundary for finite state evolution at positive noise variance.
+
+    As tau grows, X0/tau vanishes and MSE/tau**2 tends to the pure-noise
+    risk. Keep eps in the public signature for existing callers.
+    """
+    if not delta > 0:
+        raise ValueError("delta must be positive")
+    if delta >= 1:
+        return 0.0
+    return brentq(lambda a: _noise_risk(a) - delta, 0.0, 10.0)
 
 
 def lasso_curve(delta, eps, sigma2, alphas=None):
@@ -100,6 +112,6 @@ def l1_statistical_dimension(rho):
         return 1.0
 
     def J(t):
-        return rho * (1 + t**2) + (1 - rho) * 2 * ((1 + t**2) * norm.sf(t) - t * norm.pdf(t))
+        return rho * (1 + t**2) + (1 - rho) * _noise_risk(t)
 
     return float(minimize_scalar(J, bounds=(0, 10), method="bounded").fun)

@@ -61,7 +61,7 @@ python -m pytest -q
 python experiments/run_all.py
 ```
 
-The theory side is parameterised by the threshold ratio $\alpha$ rather than by $\lambda$. For each $\alpha$ above $\alpha_{\min}$ (where the noiseless fixed point stops existing), the $\tau$-equation is a contraction and plain iteration converges. $\lambda(\alpha)$ is then read off the second equation and inverted by interpolation.
+The theory side is parameterised by the threshold ratio $\alpha$ rather than by $\lambda$. For $\alpha>\alpha_{\min}$, the solver iterates the first equation to estimate $\tau^2$. $\lambda(\alpha)$ is then read off the second equation and inverted by interpolation.
 
 ## Limitations and next steps
 
