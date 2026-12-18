@@ -1,5 +1,7 @@
 # Exact error of the LASSO in high dimensions: theory vs. simulation
 
+> **AI-assisted self-study reproduction.** Most of the code, figures and text here were written by AI coding assistants (Claude and Codex) as a learning exercise. It reproduces published results on a small scale and is not independent research.
+
 For a Gaussian design, the error of the LASSO
 
 $$\hat x=\arg\min_x \tfrac12\|y-Ax\|_2^2+\lambda\|x\|_1,\qquad y=Ax_0+w,$$
